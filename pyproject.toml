@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "academic-pdf-ingestion"
+version = "0.1.0"
+description = "Extract academic PDF passages with section metadata and quality admission."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.11,<3",
+    "pymupdf>=1.24,<2",
+    "langchain-text-splitters>=0.3,<0.4",
+]
+
+[project.optional-dependencies]
+tokenizer = ["transformers>=4.36,<5"]
+test = ["pytest>=8,<9"]
+
+[project.scripts]
+pdf-ingestion = "pdf_ingestion.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
