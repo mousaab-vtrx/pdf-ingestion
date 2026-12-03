@@ -2,11 +2,10 @@
 
 Place academic PDFs in Documents/. The pipeline extracts passages, assesses their quality and writes accepted documents and embeddings to PostgreSQL. A pgvector HNSW index supports cosine similarity search over the passages.
 
-The extraction code derives from [mbRAG](https://github.com/mousaab-vtrx/DakiraPermo), commit b8e75efc45478b0b051dffab90d0dd45e1b3eb93.
 
 ## Set up
 
-Requires Python 3.11 or later. Docker Compose provides a separate PostgreSQL 16 server with pgvector on localhost port 5433.
+Requires Python 3.11 or later. Docker Compose runs a separate PostgreSQL 16 server with pgvector on localhost port 5433.
 
 ```sh
 python -m venv .venv
@@ -35,7 +34,7 @@ Copy your PDFs into Documents/. File matching accepts .pdf and .PDF. Run from th
 pdf-ingestion Documents --postgres --output ingestion.jsonl
 ```
 
-Omitting the source argument selects Documents/. The JSONL report contains one result per input file, including its document ID, quality, chunk count and indexed, skipped or failure status.
+Without a source argument, the command reads Documents/. The JSONL report contains one result per input file, including its document ID, quality, chunk count and indexed, skipped or failure status.
 
 The first PostgreSQL run creates the vector extension and the pdf_ingestion schema. The database role needs permission to create that extension and schema. Later runs reuse the tables and index.
 
@@ -82,7 +81,7 @@ All tables live in the pdf_ingestion schema.
 
 The chunks.document_id foreign key links every passage to its accepted source. A unique index on document_id and ordinal preserves passage order. Deleting a document cascades to its chunks.
 
-The ix_pdf_chunks_embedding_hnsw index uses HNSW and vector_cosine_ops on chunks.embedding. PostgreSQL updates it as passage rows are inserted or deleted. For small datasets, the query planner may choose a sequential scan. HNSW performs approximate nearest-neighbor search, so retrieval coverage should be evaluated with the eventual corpus. See the [pgvector documentation](https://github.com/pgvector/pgvector#hnsw).
+The ix_pdf_chunks_embedding_hnsw index uses HNSW and vector_cosine_ops on chunks.embedding. PostgreSQL updates it as passage rows are inserted or deleted. For small datasets, the query planner may choose a sequential scan. HNSW performs approximate nearest-neighbor search, so evaluate retrieval coverage against your actual corpus. See the [pgvector documentation](https://github.com/pgvector/pgvector#hnsw).
 
 Inspect the output with SQL.
 
@@ -129,7 +128,7 @@ finally:
     index.close()
 ```
 
-SentenceTransformer performs the batched embedding inference. The package checks token limits before calling it. Its [API documentation](https://www.sbert.net/docs/package_reference/sentence_transformer/SentenceTransformer.html) describes encoder loading and inference options.
+SentenceTransformer runs the batched embedding inference, and the package checks token limits before calling it. Its [API documentation](https://www.sbert.net/docs/package_reference/sentence_transformer/SentenceTransformer.html) covers encoder loading and inference options.
 
 ## Quality and rejection
 
