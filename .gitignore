@@ -8,3 +8,9 @@ build/
 .env
 .env.*
 *.pdf
+
+!.env.example
+Documents/*
+!Documents/.gitkeep
+
+*.jsonl

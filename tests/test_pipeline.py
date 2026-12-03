@@ -123,3 +123,20 @@ def test_output_cannot_overwrite_source_pdf(tmp_path):
         main([str(path), "--output", str(path)])
     assert error.value.code == 2
     assert path.read_bytes() == original
+
+
+def test_default_input_directory_is_documents(tmp_path, monkeypatch, capsys):
+    documents = tmp_path / "Documents"
+    documents.mkdir()
+    write_book(documents / "book.pdf")
+    monkeypatch.chdir(tmp_path)
+    assert main(["--inspect"]) == 0
+    assert json.loads(capsys.readouterr().out)["filename"] == "book.pdf"
+
+
+def test_postgres_requires_connection_configuration(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("POSTGRES_DSN", raising=False)
+    with pytest.raises(SystemExit) as error:
+        main([str(tmp_path), "--postgres"])
+    assert error.value.code == 2
+    assert "Set POSTGRES_DSN" in capsys.readouterr().err
